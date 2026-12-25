@@ -3,6 +3,7 @@ async fn main {
   let argv = @env.args()
   if argv.length() == 2 && argv[1] == "--help" {
     println("mirrorledger EXPECTED.json ACTUAL.json")
+    println("mirrorledger snapshot DIRECTORY")
     println("exit codes: 0 identical, 1 mismatch, 2 invalid or IO failure")
     return
   }
@@ -12,6 +13,11 @@ async fn main {
     return
   }
   try {
+    if argv[1] == "snapshot" {
+      let output = snapshot_dir(argv[2])
+      @stdio.stdout.text.write(output.stringify() + "\n")
+      return
+    }
     let expected = @ledger.parse_manifest(@fs.read_text(argv[1]))
     let actual = @ledger.parse_manifest(@fs.read_text(argv[2]))
     let expected_errors = @ledger.validate(expected)

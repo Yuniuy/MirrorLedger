@@ -3,6 +3,8 @@ import {
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
+  "moonbitlang/core/crypto/sha256",
+  "moonbitlang/core/encoding/hex",
   "moonbitlang/core/json",
 }
 pkgtype(kind: "executable")
