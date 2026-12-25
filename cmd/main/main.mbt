@@ -12,8 +12,8 @@ async fn main {
     return
   }
   try {
-    let expected = @ledger.parse_manifest(@fs.read_file(argv[1]).text())
-    let actual = @ledger.parse_manifest(@fs.read_file(argv[2]).text())
+    let expected = @ledger.parse_manifest(@fs.read_text(argv[1]))
+    let actual = @ledger.parse_manifest(@fs.read_text(argv[2]))
     let expected_errors = @ledger.validate(expected)
     let actual_errors = @ledger.validate(actual)
     if expected_errors.length() > 0 || actual_errors.length() > 0 {
