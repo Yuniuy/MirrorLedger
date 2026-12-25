@@ -1,0 +1,5 @@
+name = "mirrorledger/core"
+version = "0.2.0"
+description = "Offline static deployment integrity checker"
+license = "Apache-2.0"
+preferred_target = "native"

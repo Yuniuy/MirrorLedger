@@ -1,0 +1,9 @@
+import {
+  "mirrorledger/core" @ledger,
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+pkgtype(kind: "executable")
+options("allow-experimental-packages": true)

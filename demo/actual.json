@@ -1,0 +1,17 @@
+[
+  {
+    "path": "app.js",
+    "size": 19,
+    "sha256": "ab65ef1c25170af99edb6e1654132bd16df929092866a9ea17a77d9d3e3706cf"
+  },
+  {
+    "path": "extra.txt",
+    "size": 10,
+    "sha256": "0272f064c8f410392de2e29361f7aacd7290f15714ffa6ac4f2dcb16e692cc58"
+  },
+  {
+    "path": "index.html",
+    "size": 22,
+    "sha256": "49ea537826ebb8a095e877105f8c14c7ceff1be2f3841a60952157f9313cfe11"
+  }
+]

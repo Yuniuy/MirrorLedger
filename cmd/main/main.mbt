@@ -1,0 +1,46 @@
+///|
+async fn main {
+  let argv = @env.args()
+  if argv.length() == 2 && argv[1] == "--help" {
+    println("mirrorledger EXPECTED.json ACTUAL.json")
+    println("exit codes: 0 identical, 1 mismatch, 2 invalid or IO failure")
+    return
+  }
+  guard argv.length() == 3 else {
+    @stdio.stderr.text.write("usage: mirrorledger EXPECTED.json ACTUAL.json\n")
+    @env.exit(2)
+    return
+  }
+  try {
+    let expected = @ledger.parse_manifest(@fs.read_file(argv[1]).text())
+    let actual = @ledger.parse_manifest(@fs.read_file(argv[2]).text())
+    let expected_errors = @ledger.validate(expected)
+    let actual_errors = @ledger.validate(actual)
+    if expected_errors.length() > 0 || actual_errors.length() > 0 {
+      let output : Json = {
+        "status": "invalid",
+        "expected_errors": ToJson::to_json(expected_errors),
+        "actual_errors": ToJson::to_json(actual_errors),
+      }
+      @stdio.stdout.text.write(output.stringify() + "\n")
+      @env.exit(2)
+    } else {
+      let report = @ledger.compare(expected, actual)
+      let output = @ledger.report_json(report)
+      @stdio.stdout.text.write(output.stringify() + "\n")
+      if report.expected_duplicates.length() > 0 || report.actual_duplicates.length() > 0 {
+        @env.exit(2)
+      }
+      for change in report.changes {
+        if @ledger.change_name(change.kind) != "unchanged" {
+          @env.exit(1)
+        }
+      }
+    }
+  } catch {
+    err => {
+      @stdio.stderr.text.write("manifest read/decode failed: \{err}\n")
+      @env.exit(2)
+    }
+  }
+}

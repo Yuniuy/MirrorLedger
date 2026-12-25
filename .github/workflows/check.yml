@@ -1,0 +1,26 @@
+name: Check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hustcer/setup-moonbit@v1.22
+      - run: moon version --all
+      - run: moon check --target native
+      - run: moon test --target native
+      - run: python3 -m unittest discover -s tools -v
+      - name: Integration smoke test
+        run: |
+          python3 tools/snapshot.py demo/expected > /tmp/expected.json
+          python3 tools/snapshot.py demo/actual > /tmp/actual.json
+          set +e
+          moon run cmd/main --target native -- /tmp/expected.json /tmp/actual.json > /tmp/report.json
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          python3 -c 'import json; r=json.load(open("/tmp/report.json")); assert r["status"]=="different"; assert r["counts"]=={"missing":1,"unexpected":1,"modified":1,"unchanged":1}'

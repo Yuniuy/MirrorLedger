@@ -1,0 +1,18 @@
+{
+  "expected": [
+    {"path": "index.html", "size": 10, "sha256": "a"},
+    {"path": "app.js", "size": 20, "sha256": "b"},
+    {"path": "old.css", "size": 5, "sha256": "c"}
+  ],
+  "actual": [
+    {"path": "index.html", "size": 10, "sha256": "a"},
+    {"path": "app.js", "size": 20, "sha256": "changed"},
+    {"path": "new.css", "size": 6, "sha256": "d"}
+  ],
+  "expected_result": [
+    {"path": "index.html", "kind": "Unchanged"},
+    {"path": "app.js", "kind": "Modified"},
+    {"path": "old.css", "kind": "Missing"},
+    {"path": "new.css", "kind": "Unexpected"}
+  ]
+}
