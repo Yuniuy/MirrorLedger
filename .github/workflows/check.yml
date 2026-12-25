@@ -46,3 +46,17 @@ jobs:
           python3 -c 'import json; assert [r["path"] for r in json.load(open("/tmp/order.json"))]==["a-early","a/z"]'
       - name: CLI validation and exit-code regressions
         run: python3 tools/cli_regression.py
+      - name: Build portable Linux executable
+        run: |
+          moon build --release --target native
+          binary=$(find . -path '*/native/release/build/cmd/main/main.exe' -type f -print -quit)
+          test -n "$binary"
+          mkdir -p dist
+          cp "$binary" dist/mirrorledger
+          chmod +x dist/mirrorledger
+          dist/mirrorledger --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mirrorledger-linux
+          path: dist/mirrorledger
+          retention-days: 7
