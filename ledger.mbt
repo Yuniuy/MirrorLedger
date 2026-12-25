@@ -131,6 +131,11 @@ pub fn change_name(kind : ChangeKind) -> String {
 
 ///|
 pub fn report_json(report : Report) -> Json {
+  report_json_filtered(report, include_unchanged=true)
+}
+
+///|
+pub fn report_json_filtered(report : Report, include_unchanged~ : Bool) -> Json {
   let rows : Array[Json] = []
   let mut missing = 0
   let mut unexpected = 0
@@ -143,7 +148,9 @@ pub fn report_json(report : Report) -> Json {
       Modified => modified = modified + 1
       Unchanged => unchanged = unchanged + 1
     }
-    rows.push({ "path": ToJson::to_json(change.path), "kind": ToJson::to_json(change_name(change.kind)) })
+    if include_unchanged || change.kind != Unchanged {
+      rows.push({ "path": ToJson::to_json(change.path), "kind": ToJson::to_json(change_name(change.kind)) })
+    }
   }
   let status = if report.expected_duplicates.length() > 0 || report.actual_duplicates.length() > 0 {
     "invalid"
@@ -183,13 +190,14 @@ fn record_evidence(record : FileRecord?) -> Json {
 }
 
 ///|
-pub fn report_details(expected : Array[FileRecord], actual : Array[FileRecord], report : Report) -> Json {
+pub fn report_details(expected : Array[FileRecord], actual : Array[FileRecord], report : Report, include_unchanged? : Bool = true) -> Json {
   let baseline : Map[String, FileRecord] = Map::new()
   let deployed : Map[String, FileRecord] = Map::new()
   for item in expected { baseline.set(item.path, item) }
   for item in actual { deployed.set(item.path, item) }
   let rows : Array[Json] = []
   for change in report.changes {
+    if !include_unchanged && change.kind == Unchanged { continue }
     rows.push({
       "path": ToJson::to_json(change.path),
       "kind": ToJson::to_json(change_name(change.kind)),
@@ -197,5 +205,5 @@ pub fn report_details(expected : Array[FileRecord], actual : Array[FileRecord], 
       "actual": record_evidence(deployed.get(change.path)),
     })
   }
-  { "report": report_json(report), "evidence": ToJson::to_json(rows) }
+  { "report": report_json_filtered(report, include_unchanged~), "evidence": ToJson::to_json(rows) }
 }

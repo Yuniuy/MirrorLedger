@@ -78,3 +78,10 @@ test "detailed evidence preserves both sides" {
   let expected : Json = { "path": "a", "kind": "modified", "expected": { "size": 1, "sha256": "x" }, "actual": { "size": 2, "sha256": "y" } }
   assert_true(result is { "evidence": [row], .. } && row == expected)
 }
+
+///|
+test "compact report retains full counts" {
+  let a : FileRecord = { path: "a", size: 1, sha256: "x" }
+  let result = report_json_filtered(compare([a], [a]), include_unchanged=false)
+  assert_true(result is { "status": String("identical"), "counts": { "unchanged": Number(1.0), .. }, "changes": [], .. })
+}
