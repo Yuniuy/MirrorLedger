@@ -44,3 +44,5 @@ jobs:
           printf y > /tmp/order-test/a-early
           moon run cmd/main --target native -- snapshot /tmp/order-test > /tmp/order.json
           python3 -c 'import json; assert [r["path"] for r in json.load(open("/tmp/order.json"))]==["a-early","a/z"]'
+      - name: CLI validation and exit-code regressions
+        run: python3 tools/cli_regression.py
