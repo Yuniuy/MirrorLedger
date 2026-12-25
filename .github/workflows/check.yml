@@ -43,7 +43,7 @@ jobs:
           printf x > /tmp/order-test/a/z
           printf y > /tmp/order-test/a-early
           moon run cmd/main --target native -- snapshot /tmp/order-test > /tmp/order.json
-          python3 -c 'import json; assert [r["path"] for r in json.load(open("/tmp/order.json"))]==["a-early","a/z"]'
+          python3 -c 'import json; paths=[r["path"] for r in json.load(open("/tmp/order.json"))]; assert paths==["a-early","a/z"], paths'
       - name: CLI validation and exit-code regressions
         run: python3 tools/cli_regression.py
       - name: Build portable Linux executable

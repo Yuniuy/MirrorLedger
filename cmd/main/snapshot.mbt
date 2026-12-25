@@ -42,7 +42,7 @@ async fn snapshot_records(root : String) -> Array[@ledger.FileRecord] {
   }
   let rows : Array[@ledger.FileRecord] = []
   scan_files(root, "", rows)
-  rows.sort_by(fn(a, b) { if a.path < b.path { -1 } else if a.path > b.path { 1 } else { 0 } })
+  rows.sort_by(fn(a, b) { path_order(a.path, b.path) })
   let errors = @ledger.validate(rows)
   guard errors.length() == 0 else { fail(errors[0]) }
   rows
@@ -56,4 +56,17 @@ async fn snapshot_dir(root : String) -> Json {
     result.push({ "path": ToJson::to_json(row.path), "size": ToJson::to_json(row.size), "sha256": ToJson::to_json(row.sha256) })
   }
   ToJson::to_json(result)
+}
+
+///|
+fn path_order(a : String, b : String) -> Int {
+  let left = a.to_array()
+  let right = b.to_array()
+  let mut i = 0
+  while i < left.length() && i < right.length() {
+    if left[i] < right[i] { return -1 }
+    if left[i] > right[i] { return 1 }
+    i = i + 1
+  }
+  if left.length() < right.length() { -1 } else if left.length() > right.length() { 1 } else { 0 }
 }
