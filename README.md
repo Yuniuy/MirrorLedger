@@ -28,6 +28,12 @@ JSON 文件为对象数组，每项包含 path（相对路径，使用 /）、si
 
 重复条目由 compare 检测并阻止生成误导性差异。比较使用哈希映射，按清单顺序输出。Python 快照按照路径排序。
 
+## 直接验证与精简报告
+
+    moon run cmd/main --target native -- --details --diff-only verify /tmp/expected.json demo/actual
+
+三个实用集成示例详见 [USAGE.md](USAGE.md)。
+
 ## 测试与构建
 
     moon check --target native
@@ -35,12 +41,12 @@ JSON 文件为对象数组，每项包含 path（相对路径，使用 /）、si
     moon build --target native
     python3 -m unittest discover -s tools -v
 
-GitHub Actions 正在验证原生构建；请查看 Actions 获取最新测试结果。本地没有 MoonBit CLI，因此原生文件 I/O、完整项目构建、退出码和项目级测试仍需实际 CI 验证。核心比较、校验、JSON 序列化及真实摘要示例已在 MoonBit 官方在线编译器 JavaScript 后端运行成功；Python 快照 4 项本地测试全部通过。没有声称原生端到端测试已经通过。详见 TEST-RESULTS.md。
+GitHub Actions 正在验证原生构建；请查看 Actions 获取最新测试结果。本地没有 MoonBit CLI；原生文件 I/O、项目构建及退出码通过 GitHub Actions 验证。较新的功能以最新工作流为准。核心比较、校验、JSON 序列化及真实摘要示例已在 MoonBit 官方在线编译器 JavaScript 后端运行成功；Python 快照 4 项本地测试全部通过，基础原生端到端测试和原生摘要比对已经在 GitHub Actions 成功运行。详见 TEST-RESULTS.md。
 
 ## 设计说明
 
 - ledger.mbt：核心库，清单数据结构、检查、差异、计数、JSON。
-- ledger_test.mbt：7 项项目级测试，等待标准工具链验证。
+- ledger_test.mbt：项目级测试，随 GitHub Actions 执行。
 - cmd/main：原生 CLI 薄层，读取清单并输出报告。
 - tools：辅助快照脚本和测试。
 - demo：两份真实示例目录、SHA-256 清单与已观察到的报告。
