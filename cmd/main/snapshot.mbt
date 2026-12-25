@@ -42,6 +42,7 @@ async fn snapshot_records(root : String) -> Array[@ledger.FileRecord] {
   }
   let rows : Array[@ledger.FileRecord] = []
   scan_files(root, "", rows)
+  rows.sort_by(fn(a, b) { if a.path < b.path { -1 } else if a.path > b.path { 1 } else { 0 } })
   let errors = @ledger.validate(rows)
   guard errors.length() == 0 else { fail(errors[0]) }
   rows
