@@ -36,7 +36,7 @@ async fn scan_files(root : String, relative : String, rows : Array[@ledger.FileR
 }
 
 ///|
-async fn snapshot_dir(root : String) -> Json {
+async fn snapshot_records(root : String) -> Array[@ledger.FileRecord] {
   guard @fs.kind(root, follow_symlink=false) is Directory else {
     fail("root must be a real directory")
   }
@@ -44,6 +44,12 @@ async fn snapshot_dir(root : String) -> Json {
   scan_files(root, "", rows)
   let errors = @ledger.validate(rows)
   guard errors.length() == 0 else { fail(errors[0]) }
+  rows
+}
+
+///|
+async fn snapshot_dir(root : String) -> Json {
+  let rows = snapshot_records(root)
   let result : Array[Json] = []
   for row in rows {
     result.push({ "path": ToJson::to_json(row.path), "size": ToJson::to_json(row.size), "sha256": ToJson::to_json(row.sha256) })

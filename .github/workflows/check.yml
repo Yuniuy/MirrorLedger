@@ -28,3 +28,12 @@ jobs:
         run: |
           moon run cmd/main --target native -- snapshot demo/expected > /tmp/native.json
           python3 -c 'import json; a=json.load(open("/tmp/native.json")); b=json.load(open("/tmp/expected.json")); assert sorted(a,key=lambda x:x["path"])==sorted(b,key=lambda x:x["path"])'
+      - name: Direct verification
+        run: |
+          moon run cmd/main --target native -- verify /tmp/expected.json demo/expected > /tmp/direct-same.json
+          set +e
+          moon run cmd/main --target native -- verify /tmp/expected.json demo/actual > /tmp/direct-diff.json
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          python3 -c 'import json; assert json.load(open("/tmp/direct-same.json"))["status"]=="identical"; assert json.load(open("/tmp/direct-diff.json"))==json.load(open("/tmp/report.json"))'
