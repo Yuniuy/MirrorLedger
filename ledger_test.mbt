@@ -69,3 +69,12 @@ test "report and manifest JSON" {
   let result = report_json(compare(files, files))
   assert_true(result is { "status": String("identical"), .. })
 }
+
+///|
+test "detailed evidence preserves both sides" {
+  let a : FileRecord = { path: "a", size: 1, sha256: "x" }
+  let b : FileRecord = { path: "a", size: 2, sha256: "y" }
+  let result = report_details([a], [b], compare([a], [b]))
+  let expected : Json = { "path": "a", "kind": "modified", "expected": { "size": 1, "sha256": "x" }, "actual": { "size": 2, "sha256": "y" } }
+  assert_true(result is { "evidence": [row], .. } && row == expected)
+}

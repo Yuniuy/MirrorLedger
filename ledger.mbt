@@ -170,3 +170,32 @@ pub fn report_json(report : Report) -> Json {
 pub fn parse_manifest(input : String) -> Array[FileRecord] raise {
   @json.from_json(@json.parse(input))
 }
+
+///|
+fn record_evidence(record : FileRecord?) -> Json {
+  match record {
+    None => null
+    Some(file) => {
+      "size": ToJson::to_json(file.size),
+      "sha256": ToJson::to_json(file.sha256),
+    }
+  }
+}
+
+///|
+pub fn report_details(expected : Array[FileRecord], actual : Array[FileRecord], report : Report) -> Json {
+  let baseline : Map[String, FileRecord] = Map::new()
+  let deployed : Map[String, FileRecord] = Map::new()
+  for item in expected { baseline.set(item.path, item) }
+  for item in actual { deployed.set(item.path, item) }
+  let rows : Array[Json] = []
+  for change in report.changes {
+    rows.push({
+      "path": ToJson::to_json(change.path),
+      "kind": ToJson::to_json(change_name(change.kind)),
+      "expected": record_evidence(baseline.get(change.path)),
+      "actual": record_evidence(deployed.get(change.path)),
+    })
+  }
+  { "report": report_json(report), "evidence": ToJson::to_json(rows) }
+}

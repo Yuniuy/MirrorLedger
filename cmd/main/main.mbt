@@ -1,10 +1,16 @@
 ///|
 async fn main {
-  let argv = @env.args()
+  let raw = @env.args()
+  let argv : Array[String] = [raw[0]]
+  let mut details = false
+  for i in 1..<raw.length() {
+    if raw[i] == "--details" { details = true } else { argv.push(raw[i]) }
+  }
   if argv.length() == 2 && argv[1] == "--help" {
     println("mirrorledger EXPECTED.json ACTUAL.json")
     println("mirrorledger snapshot DIRECTORY")
     println("mirrorledger verify EXPECTED.json DIRECTORY")
+    println("--details: include both sides of each file comparison")
     println("exit codes: 0 identical, 1 mismatch, 2 invalid or IO failure")
     return
   }
@@ -34,7 +40,7 @@ async fn main {
       @env.exit(2)
     } else {
       let report = @ledger.compare(expected, actual)
-      let output = @ledger.report_json(report)
+      let output = if details { @ledger.report_details(expected, actual, report) } else { @ledger.report_json(report) }
       @stdio.stdout.text.write(output.stringify() + "\n")
       if report.expected_duplicates.length() > 0 || report.actual_duplicates.length() > 0 {
         @env.exit(2)
