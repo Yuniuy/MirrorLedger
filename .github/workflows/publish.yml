@@ -1,0 +1,79 @@
+name: Publish to Mooncakes
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: Mooncakes username (case sensitive)
+        required: true
+        default: Yuniuy
+        type: string
+      publish:
+        description: Publish publicly after validation
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: mooncakes-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare package in runner checkout only
+        env:
+          OWNER: ${{ inputs.owner }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          owner = os.environ["OWNER"]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+", owner):
+              raise SystemExit("Invalid Mooncakes username")
+          name = owner + "/mirrorledger"
+          for path in map(Path, ["moon.mod", "cmd/main/moon.pkg"]):
+              data = path.read_text()
+              if data.count('"mirrorledger/core"') != 1:
+                  raise SystemExit(f"Check module name in {path}")
+              path.write_text(data.replace('"mirrorledger/core"', f'"{name}"'))
+          print(Path("moon.mod").read_text())
+          PY
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check, test and build
+        run: |
+          moon version --all
+          moon update
+          moon check --target native
+          moon test --target native
+          moon build --release --target native
+          python3 -m unittest discover -s tools -v
+          python3 tools/cli_regression.py
+      - name: Preview package
+        run: moon publish --dry-run
+      - name: Publish
+        if: inputs.publish
+        env:
+          TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+          OWNER: ${{ inputs.owner }}
+        run: |
+          umask 077
+          trap 'rm -f "$HOME/.moon/credentials.json"' EXIT
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          token = os.environ["TOKEN"].strip()
+          if not token:
+              raise SystemExit("Set MOONCAKES_TOKEN in Actions secrets")
+          data = {"token": token, "username": os.environ["OWNER"]}
+          (Path.home()/".moon"/"credentials.json").write_text(json.dumps(data))
+          PY
+          unset TOKEN
+          moon publish
