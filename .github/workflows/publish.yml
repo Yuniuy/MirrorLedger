@@ -56,11 +56,10 @@ jobs:
           moon build --release --target native
           python3 -m unittest discover -s tools -v
           python3 tools/cli_regression.py
-      - name: Preview package
-        run: moon publish --dry-run
-      - name: Publish
-        if: inputs.publish
+      - name: Authenticate and preview, then publish only if requested
         env:
+          PUBLISH: ${{ inputs.publish }}
+
           TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
           OWNER: ${{ inputs.owner }}
         run: |
@@ -76,4 +75,7 @@ jobs:
           (Path.home()/".moon"/"credentials.json").write_text(json.dumps(data))
           PY
           unset TOKEN
-          moon publish
+          moon publish --dry-run
+          if [[ "$PUBLISH" == "true" ]]; then
+            moon publish
+          fi
