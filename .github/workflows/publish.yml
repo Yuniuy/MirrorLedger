@@ -60,7 +60,7 @@ jobs:
         env:
           PUBLISH: ${{ inputs.publish }}
 
-          TOKEN: ${{ secrets.MOONCAKES_TOKEN }}
+          TOKEN: ${{ secrets.MOONCAKE_TOKEN }}
           OWNER: ${{ inputs.owner }}
         run: |
           umask 077
@@ -70,7 +70,7 @@ jobs:
           from pathlib import Path
           token = os.environ["TOKEN"].strip()
           if not token:
-              raise SystemExit("Set MOONCAKES_TOKEN in Actions secrets")
+              raise SystemExit("Set MOONCAKE_TOKEN in Actions secrets")
           data = {"token": token, "username": os.environ["OWNER"]}
           (Path.home()/".moon"/"credentials.json").write_text(json.dumps(data))
           PY
